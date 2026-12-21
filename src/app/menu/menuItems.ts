@@ -1,68 +1,120 @@
-import { LayoutDashboard, Bot, Tag } from "lucide-react";
+import {
+  LayoutDashboard,
+  ClipboardList,
+  QrCode,
+  Users,
+  Building2,
+  GitBranch,
+  BarChart3,
+  Bell,
+} from "lucide-react";
 import type { MenuSection, MenuItem } from "@/shared/nav/Sidebar/types/types";
 
-// ==================== Sidebar Menu ====================
+// ----------------------------------------------------
+// Industrial Work Management Sidebar Menu
+// ----------------------------------------------------
 
 export const SIDEBAR_MENU: MenuSection[] = [
   {
-    id: "1",
-    label: "Dashboard",
-    description: "Main overview & metrics",
+    id: "iwms-overview",
+    label: "Main Menu",
+    description: "Easy daily work menu",
     items: [
       {
-        id: "1-1",
+        id: "iwms-dashboard",
         key: "dashboard",
-        label: "Dashboard",
+        label: "Home",
         icon: LayoutDashboard,
         path: "/",
-        tooltip: "Overview & Analytics Dashboard",
+        tooltip: "See all work in one place",
       },
       {
-        id: "1-2",
-        key: "datatable-demo",
-        label: "DataTable Demo",
-        icon: LayoutDashboard,
-        path: "/datatable-demo",
-        tooltip: "Comprehensive DataTable Demo with all features",
+        id: "iwms-work-orders",
+        key: "work-orders",
+        label: "Work List",
+        icon: ClipboardList,
+        path: "/work-orders",
+        tooltip: "Start, photo, sign & finish jobs",
       },
       {
-        id: "1-3",
-        key: "form-demo",
-        label: "Form Fields Demo",
-        icon: LayoutDashboard,
-        path: "/form-demo",
-        tooltip: "Comprehensive FormField & Layout Showcase",
+        id: "iwms-qr",
+        key: "qr-tracking",
+        label: "Scan QR",
+        icon: QrCode,
+        path: "/qr-tracking",
+        tooltip: "Scan sticker to start or end job",
+      },
+    ],
+  },
+  {
+    id: "iwms-insights",
+    label: "Check & Alerts",
+    description: "Reports and updates",
+    items: [
+      {
+        id: "iwms-reports",
+        key: "reports",
+        label: "Reports",
+        icon: BarChart3,
+        path: "/reports",
+        tooltip: "See done & late work",
       },
       {
-        id: "1-4",
-        key: "ai-demo",
-        label: "AI Assistant Demo",
-        icon: Bot,
-        path: "/ai-demo",
-        tooltip: "Turn-key AI Assistant, Streaming, Virtualization & Deep Customization",
+        id: "iwms-audit",
+        key: "audit-logs",
+        label: "Alerts",
+        icon: Bell,
+        path: "/audit-logs",
+        tooltip: "Messages & work history",
+      },
+    ],
+  },
+  {
+    id: "iwms-admin",
+    label: "Admin Setup",
+    description: "People, machines & rules",
+    items: [
+      {
+        id: "iwms-users",
+        key: "users-rbac",
+        label: "People & Roles",
+        icon: Users,
+        path: "/users-rbac",
+        tooltip: "Add workers & set who can do what",
       },
       {
-        id: "1-5",
-        key: "badge-demo",
-        label: "Badge Showcase",
-        icon: Tag,
-        path: "/badge-demo",
-        tooltip: "Complete suite of Badge variants, status dots, count badges & interactive filters",
-        badge: { text: "New", variant: "info" },
+        id: "iwms-org",
+        key: "organization",
+        label: "Plant & Machines",
+        icon: Building2,
+        path: "/organization",
+        tooltip: "Factories, teams & machine QR",
+      },
+      {
+        id: "iwms-workflow",
+        key: "workflow-settings",
+        label: "Rules & Setup",
+        icon: GitBranch,
+        path: "/workflow-settings",
+        tooltip: "Set steps, photo & sign rules",
       },
     ],
   },
 ];
 
-// ==================== Sidebar Configuration ====================
+// ----------------------------------------------------
+// Sidebar Brand Configuration
+// ----------------------------------------------------
 
 export const SIDEBAR_CONFIG = {
-  companyName: "Sutra-ui",
+  companyName: "Vishwa IWMS",
   logo: null,
   menu: SIDEBAR_MENU,
 };
 
-// ==================== Menu Customization ====================
+// ----------------------------------------------------
+// Dynamic Menu Customization
+// ----------------------------------------------------
 
 export function customizeMenu(
   originalMenu: MenuSection[] = SIDEBAR_MENU,
@@ -76,14 +128,12 @@ export function customizeMenu(
 
   let result = originalMenu;
 
-  // Filter hidden sections from the menu.
   if (options.hiddenSectionIds?.length) {
     result = result.filter(
       (section) => !options.hiddenSectionIds?.includes(section.id) && !section.hidden
     );
   }
 
-  // Filter hidden items from each section.
   if (options.hiddenItemKeys?.length) {
     result = result.map((section) => ({
       ...section,
@@ -93,7 +143,6 @@ export function customizeMenu(
     }));
   }
 
-  // Append custom sections to the existing menu.
   if (options.customSections?.length) {
     result = [...result, ...options.customSections];
   }
@@ -101,32 +150,28 @@ export function customizeMenu(
   return result;
 }
 
-// ==================== Route Access Control ====================
+// ----------------------------------------------------
+// Route Access Control Helper
+// ----------------------------------------------------
 
 export function hasAccessToRoute(
   pathname: string,
-  _user: any,
+  _user: unknown,
   hasPermission: (res: string, act?: string) => boolean
 ): boolean {
-  // Normalize the requested pathname.
   const cleanPath = pathname.replace(/\/$/, "");
-
-  // Allow unauthenticated access to public routes.
   const PUBLIC_ROUTES = ["/unauthorized", "/login", "/auth/login"];
 
   if (PUBLIC_ROUTES.includes(cleanPath)) {
     return true;
   }
 
-  // Find the menu item associated with the requested route.
   const findItemByPath = (searchPath: string): { item: MenuItem; parent?: MenuItem } | null => {
     for (const section of SIDEBAR_MENU) {
       for (const item of section.items) {
         if (item.path?.replace(/\/$/, "") === searchPath) {
           return { item };
         }
-
-        // Check nested child menu items.
         if (item.children) {
           for (const child of item.children) {
             if (child.path?.replace(/\/$/, "") === searchPath) {
@@ -136,26 +181,20 @@ export function hasAccessToRoute(
         }
       }
     }
-
     return null;
   };
 
   const match = findItemByPath(cleanPath);
 
-  // Validate permissions for the matched route.
   if (match) {
     const checkPermissions = (permission?: Record<string, string[]>) => {
       if (!permission) return true;
-
-      // Grant access when any configured action is permitted.
       return Object.entries(permission).every(([res, actions]) =>
         actions.some((act) => hasPermission(res, act))
       );
     };
-
     return checkPermissions(match.parent?.permission) && checkPermissions(match.item.permission);
   }
 
-  // Allow routes that are not registered in the sidebar.
   return true;
 }

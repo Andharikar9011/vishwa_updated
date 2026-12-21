@@ -22,12 +22,17 @@ function serialize(value: StorageValue): string {
   }
 }
 
-function deserialize<T = StorageValue>(raw: string | null): T | null {
+function deserialize<T = StorageValue>(raw: string | null, key?: string): T | null {
   if (raw === null) return null;
   try {
     return JSON.parse(raw) as T;
   } catch {
-    return raw as unknown as T;
+    // Clean up corrupted JSON entries so callers always receive predictable data.
+    if (key) {
+      const store = getSessionStorage();
+      store?.removeItem(key);
+    }
+    return null;
   }
 }
 
@@ -47,7 +52,10 @@ export const session = {
     try {
       const store = getSessionStorage();
       if (!store) return;
-      store.setItem(key, serialize(value));
+      const serialized = serialize(value);
+      // Skip redundant writes when the stored value has not changed.
+      if (store.getItem(key) === serialized) return;
+      store.setItem(key, serialized);
     } catch (e) {
       console.error(`[SessionStorage] set("${key}") failed:`, e);
     }
@@ -61,7 +69,7 @@ export const session = {
     try {
       const store = getSessionStorage();
       if (!store) return null;
-      return deserialize<T>(store.getItem(key));
+      return deserialize<T>(store.getItem(key), key);
     } catch (e) {
       console.error(`[SessionStorage] get("${key}") failed:`, e);
       return null;
@@ -201,3 +209,51 @@ export const session = {
     }
   },
 };
+
+// ----------------------------------------------------
+// Centralized Temporary Data Keys & Helpers
+// ----------------------------------------------------
+
+const SESSION_PREFIX = 'iwms_temp_';
+
+export const SESSION_KEYS = {
+  WORK_DRAFT_FORM: `${SESSION_PREFIX}work_draft_form`,
+  WORK_WIZARD_STEP: `${SESSION_PREFIX}work_wizard_step`,
+  WORK_FILTERS: `${SESSION_PREFIX}work_filters`,
+  DASHBOARD_FILTERS: `${SESSION_PREFIX}dashboard_filters`,
+  USER_FILTERS: `${SESSION_PREFIX}user_filters`,
+  ORG_DRAFT_FORM: `${SESSION_PREFIX}org_draft_form`,
+  CONFIG_DRAFT: `${SESSION_PREFIX}config_draft`,
+  WORKFLOW_DRAFT: `${SESSION_PREFIX}workflow_draft`,
+  REPORT_FILTERS: `${SESSION_PREFIX}report_filters`,
+  UPLOAD_METADATA: `${SESSION_PREFIX}upload_metadata`,
+  UI_PREFERENCES: `${SESSION_PREFIX}ui_preferences`,
+  ACTIVE_WORK_FILTER: `${SESSION_PREFIX}active_work_filter`,
+  // Stores only non-sensitive active demo user id & login timestamp for tab-refresh continuity.
+  // Never store passwords, access tokens, or signatures here.
+  AUTH_SESSION_REF: `${SESSION_PREFIX}auth_session_ref`,
+} as const;
+
+export function setSessionData<T extends StorageValue>(key: string, value: T): void {
+  session.set<T>(key, value);
+}
+
+export function getSessionData<T = StorageValue>(key: string): T | null {
+  return session.get<T>(key);
+}
+
+export function removeSessionData(key: string): void {
+  session.remove(key);
+}
+
+export function clearSessionData(): void {
+  session.removeByPrefix(SESSION_PREFIX);
+}
+
+export function updateSessionData<T extends object>(key: string, value: Partial<T>): void {
+  session.merge<T>(key, value);
+}
+
+export function hasSessionData(key: string): boolean {
+  return session.has(key);
+}

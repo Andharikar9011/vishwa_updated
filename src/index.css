@@ -5,6 +5,7 @@
 @theme {
   --font-sans: "Aptos", "Aptos Display", "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: "Aptos Display", "Aptos", "Outfit", "Plus Jakarta Sans", sans-serif;
+  --color-brand-primary: #2563eb;
 }
 
 @layer base {

@@ -1,7 +1,25 @@
-import { useState, type FC, type ReactNode } from "react";
+import { useMemo, useState, type FC, type ReactNode } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { Sidebar, TopNav, AiSidebar } from "@/shared/ui";
 import { local } from "@/shared/lib/Storage/localstorage";
+import { clearSessionData } from "@/shared/lib/Storage/sessionstorage";
+import { SIDEBAR_MENU } from "@/app/menu/menuItems";
+import { useWorkStore } from "@/features/workManagement/useWorkStore";
+
+// ----------------------------------------------------
+// Route Permission Map for Dynamic Sidebar Filtering
+// ----------------------------------------------------
+
+const MENU_PERMISSION_MAP: Record<string, string> = {
+  dashboard: "dashboard.view",
+  "work-orders": "work.view",
+  "qr-tracking": "qr.scan",
+  reports: "reports.view",
+  "audit-logs": "audit.view",
+  "users-rbac": "users.view",
+  organization: "org.view",
+  "workflow-settings": "workflow.manage",
+};
 
 // ==================== Main Layout ====================
 
@@ -35,26 +53,44 @@ export const MainLayout: FC<MainLayoutProps> = ({
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isAiOpen, setIsAiOpen] = useState(false);
 
-  // Clear local session data and redirect the user after logout.
+  const activeUser = useWorkStore((s) => s.users.find((u) => u.id === s.currentUserId) || s.users[0]);
+  const activeRole = useWorkStore((s) => s.roles.find((r) => r.id === activeUser?.roleId));
+  const storeLogout = useWorkStore((s) => s.logout);
+
+  // Filter sidebar sections dynamically based on the active role's permissions.
+  const filteredMenu = useMemo(() => {
+    const permissions = activeRole?.permissions || [];
+    return SIDEBAR_MENU.map((section) => ({
+      ...section,
+      items: section.items.filter((item) => {
+        const needed = MENU_PERMISSION_MAP[item.key];
+        return !needed || permissions.includes(needed);
+      }),
+    })).filter((section) => section.items.length > 0);
+  }, [activeRole]);
+
+  // Clear local and temporary session data and redirect the user to login after logout.
   const handleLogout = () => {
     local.clear();
+    clearSessionData();
+    storeLogout();
     if (onLogout) onLogout();
-    navigate("/", { replace: true });
+    navigate("/login", { replace: true });
   };
 
-  // Build the display role from multiple roles or fallback to the single role.
+  // Build the display role from custom props or the active RBAC role.
   const displayRole = (() => {
-    if (!customUser?.roles) return customUser?.role || "";
-    return customUser.roles.join(", ");
+    if (customUser?.roles?.length) return customUser.roles.join(", ");
+    return customUser?.role || activeRole?.name || "";
   })();
 
   // Normalize user data before passing it to layout components.
   const currentUser = {
-    name: customUser?.name || "",
-    email: customUser?.email || "",
+    name: customUser?.name || activeUser?.name || "",
+    email: customUser?.email || activeUser?.email || "",
     avatar: customUser?.avatar,
     role: displayRole,
-    roles: customUser?.roles,
+    roles: customUser?.roles || (displayRole ? [displayRole] : undefined),
   };
 
   return (
@@ -68,11 +104,11 @@ export const MainLayout: FC<MainLayoutProps> = ({
         isMobileOpen={isMobileOpen}
         onCloseMobile={() => setIsMobileOpen(false)}
         resizable={resizableSidebar}
+        menu={filteredMenu}
         user={{
           name: currentUser.name || "",
           email: currentUser.email || "",
           avatar: currentUser.avatar,
-          role: currentUser.role,
           roles: currentUser.roles,
         }}
         onLogout={handleLogout}
