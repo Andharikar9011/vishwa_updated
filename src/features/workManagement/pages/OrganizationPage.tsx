@@ -137,7 +137,7 @@ export default function OrganizationPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <img
-              src="/vishwakarma-logo.jpg"
+              src={`${import.meta.env.BASE_URL}vishwakarma-logo.jpg`}
               alt={`${company?.name ?? "Company"} logo`}
               className="w-11 h-11 rounded-xl object-cover shrink-0"
             />

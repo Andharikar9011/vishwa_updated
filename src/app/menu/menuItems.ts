@@ -108,7 +108,7 @@ export const SIDEBAR_MENU: MenuSection[] = [
 
 export const SIDEBAR_CONFIG = {
   companyName: "Vishwakarma Group",
-  logo: "/vishwakarma-logo.jpg",
+  logo: `${import.meta.env.BASE_URL}vishwakarma-logo.jpg`,
   menu: SIDEBAR_MENU,
 };
 

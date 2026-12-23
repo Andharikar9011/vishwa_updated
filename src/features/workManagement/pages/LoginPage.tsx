@@ -55,7 +55,7 @@ export default function LoginPage() {
         <div className="space-y-6">
           <div className="inline-flex items-center gap-3">
             <img
-              src="/vishwakarma-logo.jpg"
+              src={`${import.meta.env.BASE_URL}vishwakarma-logo.jpg`}
               alt="Vishwakarma Group logo"
               className="w-11 h-11 rounded-2xl object-cover shadow-lg"
             />
