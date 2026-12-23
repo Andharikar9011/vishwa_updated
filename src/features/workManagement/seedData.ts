@@ -148,13 +148,21 @@ export const INITIAL_ROLES: RoleRecord[] = [
 // ----------------------------------------------------
 
 export const INITIAL_COMPANIES: CompanyRecord[] = [
+  // Main firm: plants and users belong to this group company.
   {
     id: "comp_1",
-    name: "Vishwa Industrial Precision Ltd.",
-    code: "VIP-IND",
+    name: "Vishwakarma Group",
+    code: "VKG",
     industry: "Automotive & Heavy Machining",
     headquarters: "Pune, Maharashtra",
   },
+  // Subsidiaries of Vishwakarma Group.
+  { id: "comp_sub_1", parentCompanyId: "comp_1", name: "Vishwakarma Industrietech Private Limited", code: "VKG-IND", industry: "Subsidiary", headquarters: "Pune, Maharashtra" },
+  { id: "comp_sub_2", parentCompanyId: "comp_1", name: "Vishwatech Automation", code: "VKG-AUT", industry: "Subsidiary", headquarters: "Pune, Maharashtra" },
+  { id: "comp_sub_3", parentCompanyId: "comp_1", name: "Vishwa Innovision Private Limited", code: "VKG-INV", industry: "Subsidiary", headquarters: "Pune, Maharashtra" },
+  { id: "comp_sub_4", parentCompanyId: "comp_1", name: "Vishwacoats Private Limited", code: "VKG-CTS", industry: "Subsidiary", headquarters: "Pune, Maharashtra" },
+  { id: "comp_sub_5", parentCompanyId: "comp_1", name: "Vishwarise Global Corporation Private Limited", code: "VKG-GLB", industry: "Subsidiary", headquarters: "Pune, Maharashtra" },
+  { id: "comp_sub_6", parentCompanyId: "comp_1", name: "VEOM Technologies Private Limited", code: "VKG-VEOM", industry: "Subsidiary", headquarters: "Pune, Maharashtra" },
 ];
 
 export const INITIAL_PLANTS: PlantRecord[] = [
@@ -193,36 +201,53 @@ export const INITIAL_SECTIONS: SectionRecord[] = [
 ];
 
 export const INITIAL_USERS: UserRecord[] = [
+  // Main users: directors of Vishwakarma Group (super admins).
   {
     id: "usr_super",
     employeeCode: "EMP-001",
-    name: "Aarav Mehta",
-    email: "aarav.mehta@vishwa-ind.com",
+    name: "Udaysing Vasantrao Sutar",
+    email: "udaysing.sutar@vishwakarmagroups.com",
     phone: "+91 98200 10001",
     roleId: "role_super_admin",
     departmentId: "dept_maint",
     plantId: "plant_pune",
     status: "active",
-    designation: "VP Operations & Platform Owner",
-    joinedAt: "2023-03-14",
-    avatarInitials: "AM",
+    designation: "Director",
+    joinedAt: "2025-03-21",
+    avatarInitials: "US",
     activityHistory: [
       { id: "act_1", timestamp: "2026-12-20T09:10:00Z", action: "System Login", details: "Accessed executive plant dashboard" },
     ],
   },
   {
+    id: "usr_super_2",
+    employeeCode: "EMP-007",
+    name: "Archana Udaysing Sutar",
+    email: "archana.sutar@vishwakarmagroups.com",
+    phone: "+91 98200 10007",
+    roleId: "role_super_admin",
+    departmentId: "dept_maint",
+    plantId: "plant_pune",
+    status: "active",
+    designation: "Director",
+    joinedAt: "2025-03-21",
+    avatarInitials: "AS",
+    activityHistory: [],
+  },
+  // Admin: name and contact details taken from the business card.
+  {
     id: "usr_admin",
     employeeCode: "EMP-002",
-    name: "Priya Sharma",
-    email: "priya.sharma@vishwa-ind.com",
-    phone: "+91 98200 10002",
+    name: "Samadhan Kasture",
+    email: "samadhan.kasture@vishwakarmagroups.com",
+    phone: "+91 98900 71255",
     roleId: "role_admin",
     departmentId: "dept_maint",
     plantId: "plant_pune",
     status: "active",
-    designation: "Industrial Systems Administrator",
+    designation: "Partner",
     joinedAt: "2023-06-01",
-    avatarInitials: "PS",
+    avatarInitials: "SK",
     activityHistory: [
       { id: "act_2", timestamp: "2026-12-20T10:00:00Z", action: "Policy Update", details: "Enabled duplicate QR scan prevention" },
     ],

@@ -110,7 +110,9 @@ export default function OrganizationPage() {
     setIsAddOpen(false);
   };
 
-  const company = companies[0];
+  // Main firm has no parent; everything else is a subsidiary.
+  const company = companies.find((c) => !c.parentCompanyId) ?? companies[0];
+  const subsidiaries = companies.filter((c) => c.parentCompanyId === company?.id);
 
   const getMachineStatusLabel = (status: MachineRecord["status"]) => {
     if (status === "running") return { text: "Working", variant: "success" as const };
@@ -134,9 +136,11 @@ export default function OrganizationPage() {
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-              <Building2 className="w-6 h-6" />
-            </div>
+            <img
+              src="/vishwakarma-logo.jpg"
+              alt={`${company?.name ?? "Company"} logo`}
+              className="w-11 h-11 rounded-xl object-cover shrink-0"
+            />
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">{company?.name}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">{company?.headquarters}</p>
@@ -148,6 +152,25 @@ export default function OrganizationPage() {
             </Button>
           )}
         </div>
+
+        {subsidiaries.length > 0 && (
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              Subsidiaries ({subsidiaries.length})
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {subsidiaries.map((sub) => (
+                <span
+                  key={sub.id}
+                  title={sub.code}
+                  className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-200"
+                >
+                  {sub.name}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <button

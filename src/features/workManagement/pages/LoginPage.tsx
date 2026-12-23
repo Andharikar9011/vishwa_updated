@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Factory,
   Mail,
   Lock,
   Eye,
@@ -25,7 +24,7 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const { users, roles, login, loginAsUser } = useWorkStore();
 
-  const [identifier, setIdentifier] = useState("aarav.mehta@vishwa-ind.com");
+  const [identifier, setIdentifier] = useState("udaysing.sutar@vishwakarmagroups.com");
   const [password, setPassword] = useState("demo1234");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -55,9 +54,11 @@ export default function LoginPage() {
       <div className="lg:w-1/2 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white p-8 md:p-12 flex flex-col justify-between gap-8">
         <div className="space-y-6">
           <div className="inline-flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-blue-600 flex items-center justify-center shadow-lg">
-              <Factory className="w-6 h-6 text-white" />
-            </div>
+            <img
+              src="/vishwakarma-logo.jpg"
+              alt="Vishwakarma Group logo"
+              className="w-11 h-11 rounded-2xl object-cover shadow-lg"
+            />
             <div>
               <p className="text-lg font-bold tracking-tight leading-none">Vishwa IWMS</p>
               <p className="text-xs text-blue-200 mt-1">Simple Factory Work & QR Tracking</p>

@@ -61,6 +61,8 @@ export interface CompanyRecord {
   code: string;
   industry: string;
   headquarters: string;
+  // Set only for subsidiaries; points to the main group company.
+  parentCompanyId?: string;
 }
 
 export interface PlantRecord {
